@@ -10,7 +10,7 @@ This fork builds, tests, releases and publishes Docker images with [`.github/wor
 | PR Title | `pr-title.yml` | active, checks Conventional Commits PR titles and labels PRs by type, see [`agents/git-conventions.md`](agents/git-conventions.md) |
 | Lint (golangci-lint) | `golangci-lint.yml` | active, unchanged from upstream |
 | Build | `build.yml` | **disabled**, upstream pipeline |
-| Compiler Build | `build-compiler.yml` | **disabled**, pushes to `ghcr.io/stashapp/compiler` (no access) |
+| Compiler Build | `build-compiler.yml` | **disabled**, pushes to `ghcr.io/stashapp/stash-compiler` (no access) |
 
 The upstream files are left unchanged so that upstream merges don't conflict, and are disabled in GitHub instead:
 
@@ -81,7 +81,7 @@ To add a target, for example Windows:
    ```yaml
    - platform: windows
      make-target: build-cc-windows
-     container: true          # cross-compilers come from ghcr.io/stashapp/compiler
+     container: true          # cross-compilers come from ghcr.io/stashapp/stash-compiler
      artifact-paths: |
        dist/stash-win.exe
    ```
