@@ -1675,6 +1675,43 @@
     "total_play_duration": "Total Play Duration"
   },
   "status": "Status: {statusText}",
+  "storage_report": {
+    "average_size": "Avg. size",
+    "back_to_stats": "Back to stats",
+    "link": "Storage and quality report",
+    "low_bitrate": {
+      "description": "Scenes with a file below the bitrate threshold for its resolution: candidates for a better version. Resolution and bitrate are checked on the same file, as in the scene list.",
+      "edit": "Edit thresholds",
+      "missing_metadata": "No bitrate – rescan",
+      "threshold": "Threshold",
+      "title": "Low bitrate"
+    },
+    "multi_performer_note": "Scenes with several performers count fully for each of them.",
+    "multi_tag_note": "Scenes with several tags count fully for each of them. Only directly assigned tags count, not parent tags.",
+    "no_scenes": "No scenes",
+    "outdated_codecs": {
+      "description": "Scenes with a file in an outdated video codec.",
+      "edit": "Edit codecs",
+      "edit_hint": "Codec names separated by commas or spaces. * matches any characters, e.g. wmv*.",
+      "none": "No scenes use these codecs.",
+      "title": "Outdated codecs"
+    },
+    "show_more": "Show more",
+    "showing": "{shown} of {total}",
+    "space_by": {
+      "description": "Disk space of all files of the scenes, by direct assignment.",
+      "title": "Space by studio, performer and tag"
+    },
+    "tiers": {
+      "1080p": "1080p",
+      "1440p": "1440p",
+      "4k": "4K and above",
+      "720p": "720p",
+      "sd": "SD (below 720p)"
+    },
+    "title": "Storage report",
+    "total_size": "Total size"
+  },
   "studio": "Studio",
   "studio_and_parent": "Studio & Parent",
   "studio_count": "Studio Count",

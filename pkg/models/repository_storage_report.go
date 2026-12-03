@@ -48,7 +48,7 @@ func (e StorageGroupBy) MarshalGQL(w io.Writer) {
 // StorageGroup is the disk space used by the scenes of one studio, performer
 // or tag.
 type StorageGroup struct {
-	ID         int     `json:"id" db:"id"`
+	ID         int     `json:"group_id" db:"id" gqlgen:"group_id"`
 	Name       string  `json:"name" db:"name"`
 	SceneCount int     `json:"scene_count" db:"scene_count"`
 	Size       float64 `json:"size" db:"size"`

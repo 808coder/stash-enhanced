@@ -1,0 +1,62 @@
+#storage-report {
+  max-width: 1200px;
+  padding: 1rem;
+
+  .storage-report-heading {
+    align-items: baseline;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .storage-report-section {
+    margin-bottom: 2rem;
+  }
+
+  .storage-report-section-heading,
+  .storage-report-group-heading {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+  }
+
+  .storage-report-groups {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .storage-report-table {
+    margin-bottom: 0.5rem;
+
+    td,
+    th {
+      white-space: nowrap;
+    }
+
+    td:first-child {
+      max-width: 16rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .storage-report-table-footer {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .storage-report-threshold {
+    display: inline-block;
+    text-align: right;
+    width: 5rem;
+  }
+
+  .storage-report-codec-edit {
+    margin-bottom: 1rem;
+  }
+}

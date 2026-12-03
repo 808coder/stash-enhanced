@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useStats } from "src/core/StashService";
 import { FormattedMessage, FormattedNumber } from "react-intl";
 import { LoadingIndicator } from "src/components/Shared/LoadingIndicator";
@@ -144,6 +145,11 @@ export const Stats: React.FC = () => {
             <FormattedMessage id="stats.total_play_duration" />
           </p>
         </div>
+      </div>
+      <div className="col col-sm-8 m-sm-auto text-center mt-4">
+        <Link to="/stats/storage">
+          <FormattedMessage id="storage_report.link" />
+        </Link>
       </div>
     </div>
   );

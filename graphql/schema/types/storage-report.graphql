@@ -9,7 +9,8 @@ enum StorageGroupBy {
 
 "Disk space used by the scenes of one studio, performer or tag"
 type StorageGroup {
-  id: ID!
+  "Studio, performer or tag ID. Not named id, so clients don't merge groups of different kinds."
+  group_id: ID!
   name: String!
   scene_count: Int!
   "Total size in bytes of all files of these scenes"

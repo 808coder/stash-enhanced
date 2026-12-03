@@ -1,0 +1,32 @@
+query StorageByGroup(
+  $group_by: StorageGroupBy!
+  $limit: Int
+  $exclude_male_performers: Boolean
+) {
+  storageByGroup(
+    group_by: $group_by
+    limit: $limit
+    exclude_male_performers: $exclude_male_performers
+  ) {
+    count
+    items {
+      group_id
+      name
+      scene_count
+      size
+    }
+  }
+}
+
+query SceneVideoCodecs {
+  sceneVideoCodecs
+}
+
+# Count and size of the scenes a storage report row links to, computed by the
+# same filter as the scene list.
+query StorageSceneTotals($scene_filter: SceneFilterType) {
+  findScenes(scene_filter: $scene_filter, filter: { per_page: 0 }) {
+    count
+    filesize
+  }
+}
