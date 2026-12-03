@@ -28,6 +28,7 @@ type Repository struct {
 	Tag            TagReaderWriter
 	SavedFilter    SavedFilterReaderWriter
 	Tombstone      TombstoneReaderWriter
+	StorageReport  StorageReportReader
 }
 
 func (r *Repository) WithTxn(ctx context.Context, fn txn.TxnFunc) error {

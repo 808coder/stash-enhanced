@@ -1,0 +1,41 @@
+# Storage report. Kept in its own file (using extend) to limit merge conflicts
+# with upstream.
+
+enum StorageGroupBy {
+  STUDIO
+  PERFORMER
+  TAG
+}
+
+"Disk space used by the scenes of one studio, performer or tag"
+type StorageGroup {
+  id: ID!
+  name: String!
+  scene_count: Int!
+  "Total size in bytes of all files of these scenes"
+  size: Float!
+}
+
+type StorageGroupResult {
+  "Number of groups with at least one scene"
+  count: Int!
+  "Largest first"
+  items: [StorageGroup!]!
+}
+
+extend type Query {
+  """
+  Studios, performers or tags by the disk space of their scenes, largest
+  first. A scene counts fully for every group it belongs to, only direct
+  assignments count, and a scene's size is the sum of all its files. limit
+  defaults to 20; zero or less returns all. exclude_male_performers drops
+  performers with gender MALE and is only used for PERFORMER.
+  """
+  storageByGroup(
+    group_by: StorageGroupBy!
+    limit: Int
+    exclude_male_performers: Boolean
+  ): StorageGroupResult!
+  "Distinct non-empty video codecs of scene files, sorted"
+  sceneVideoCodecs: [String!]!
+}
