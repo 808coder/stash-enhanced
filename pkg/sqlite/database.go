@@ -80,6 +80,7 @@ type storeRepository struct {
 	Tag            *TagStore
 	Group          *GroupStore
 	Tombstone      *TombstoneStore
+	StorageReport  *StorageReportStore
 }
 
 type Database struct {
@@ -119,6 +120,7 @@ func NewDatabase() *Database {
 		Group:          NewGroupStore(blobStore),
 		SavedFilter:    NewSavedFilterStore(),
 		Tombstone:      NewTombstoneStore(),
+		StorageReport:  NewStorageReportStore(),
 	}
 
 	ret := &Database{

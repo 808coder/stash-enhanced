@@ -80,6 +80,9 @@ const Migrate = lazyComponent(() => import("./components/Setup/Migrate"));
 const SceneFilenameParser = lazyComponent(
   () => import("./components/SceneFilenameParser/SceneFilenameParser")
 );
+const StorageReport = lazyComponent(
+  () => import("./components/StorageReport/StorageReport")
+);
 const Tombstones = lazyComponent(
   () => import("./components/Tombstones/Tombstones")
 );
@@ -265,6 +268,7 @@ export const App: React.FC = () => {
             <Route path="/tags" component={Tags} />
             <Route path="/studios" component={Studios} />
             <Route path="/groups" component={Groups} />
+            <Route path="/stats/storage" component={StorageReport} />
             <Route path="/stats" component={Stats} />
             <Route path="/settings" component={Settings} />
             <Route
