@@ -23,7 +23,7 @@ permissions:
 
 env:
   # Only used by matrix entries with `container: true` (cross-compiled targets).
-  COMPILER_IMAGE: ghcr.io/stashapp/compiler:14
+  COMPILER_IMAGE: ghcr.io/stashapp/stash-compiler:15
   DOCKER_IMAGE: 808coder/stash-enhanced
   # Builds from develop and releases are this fork's official builds; PR builds are not.
   OFFICIAL_BUILD: ${{ github.event_name != 'pull_request' }}
