@@ -125,6 +125,9 @@ func TestStorageReportStore_SizeByGroup(t *testing.T) {
 			{"studio", &models.SceneFilterType{Studios: &models.HierarchicalMultiCriterionInput{
 				Value: []string{strconv.Itoa(studio.ID)}, Modifier: models.CriterionModifierIncludes,
 			}}, studios[studio.ID]},
+			{"studio without files", &models.SceneFilterType{Studios: &models.HierarchicalMultiCriterionInput{
+				Value: []string{strconv.Itoa(smallStudio.ID)}, Modifier: models.CriterionModifierIncludes,
+			}}, studios[smallStudio.ID]},
 			{"performer", &models.SceneFilterType{Performers: &models.MultiCriterionInput{
 				Value: []string{strconv.Itoa(performerA.ID)}, Modifier: models.CriterionModifierIncludes,
 			}}, performers[performerA.ID]},
@@ -183,5 +186,32 @@ func TestStorageReportStore_SceneVideoCodecs(t *testing.T) {
 		assert.NotContains(t, got, "storage-orphan-codec")
 		assert.NotContains(t, got, "")
 		assert.IsNonDecreasing(t, got)
+	})
+}
+
+// The report's "no bitrate" row links to the scene list filtered on bitrate 0;
+// files with an unknown bitrate must show up there.
+func TestStorageReport_MissingBitrateFilter(t *testing.T) {
+	runWithRollbackTxn(t, "missing bitrate", func(t *testing.T, ctx context.Context) {
+		f := &models.VideoFile{
+			BaseFile: &models.BaseFile{
+				Path:           getFilePath(folderIdxWithFiles, "storage_nobitrate.mp4"),
+				ParentFolderID: folderIDs[folderIdxWithFiles],
+				Basename:       "storage_nobitrate.mp4",
+				Size:           42,
+			},
+		}
+		require.NoError(t, db.File.Create(ctx, f))
+		s := &models.Scene{Title: "Storage no bitrate"}
+		require.NoError(t, db.Scene.Create(ctx, s, []models.FileID{f.ID}))
+
+		result, err := db.Scene.Query(ctx, models.SceneQueryOptions{
+			QueryOptions: models.QueryOptions{FindFilter: &models.FindFilterType{PerPage: ptr(models.PerPageAll)}},
+			SceneFilter: &models.SceneFilterType{Bitrate: &models.IntCriterionInput{
+				Value: 0, Modifier: models.CriterionModifierEquals,
+			}},
+		})
+		require.NoError(t, err)
+		assert.Contains(t, result.IDs, s.ID)
 	})
 }

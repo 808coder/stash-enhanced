@@ -28,6 +28,9 @@ import {
 } from "./config";
 
 const groupPageSize = 20;
+
+// All queries bypass the cache: the report is computed when the page opens,
+// so scenes deleted from a linked list don't leave stale numbers.
 const mbps = 1000000;
 
 interface ICriterionSpec {
@@ -67,6 +70,7 @@ const SceneTotalsRow: React.FC<{
   filter: ListFilterModel;
 }> = ({ label, extra, filter }) => {
   const { data, loading, error } = GQL.useStorageSceneTotalsQuery({
+    fetchPolicy: "network-only",
     variables: {
       scene_filter: filter.makeFilter() as GQL.SceneFilterType,
     },
@@ -122,6 +126,7 @@ const GroupTable: React.FC<{
   const isPerformer = groupBy === GQL.StorageGroupBy.Performer;
 
   const { data, previousData, loading, error } = GQL.useStorageByGroupQuery({
+    fetchPolicy: "network-only",
     variables: {
       group_by: groupBy,
       limit,
@@ -376,7 +381,9 @@ const OutdatedCodecsSection: React.FC<{
   onSave: (codecs: string[]) => Promise<void>;
 }> = ({ config, onSave }) => {
   const [editing, setEditing] = useState<string>();
-  const { data, loading, error } = GQL.useSceneVideoCodecsQuery();
+  const { data, loading, error } = GQL.useSceneVideoCodecsQuery({
+    fetchPolicy: "network-only",
+  });
 
   const codecs = useMemo(
     () => matchCodecs(data?.sceneVideoCodecs ?? [], config.outdatedCodecs),
