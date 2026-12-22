@@ -42,8 +42,12 @@ func (t *GeneratePhashTask) Start(ctx context.Context) {
 	}
 
 	if !set {
-		generated, err := videophash.Generate(instance.FFMpeg, t.File)
+		generated, err := videophash.Generate(ctx, instance.FFMpeg, t.File)
 		if err != nil {
+			if ctx.Err() != nil {
+				logger.Infof("Phash generation for %q stopped", t.File.Path)
+				return
+			}
 			logger.Errorf("Error generating phash for %q: %v", t.File.Path, err)
 			logErrorOutput(err)
 			return
