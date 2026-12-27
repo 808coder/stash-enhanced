@@ -273,7 +273,7 @@ export class CriterionOption {
   public readonly makeCriterionFn: MakeCriterionFn;
   public readonly sfwMessageID?: string;
 
-  // used for legacy criteria that are not shown in the UI
+  // used for legacy and internal criteria that are not shown in the UI
   public readonly hidden: boolean = false;
 
   constructor(options: ICriterionOptionParams) {

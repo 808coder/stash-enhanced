@@ -20,6 +20,7 @@ import { SceneCardGrid } from "./SceneCardGrid";
 import { TaggerContext } from "../Tagger/context";
 import { IdentifyDialog } from "../Dialogs/IdentifyDialog/IdentifyDialog";
 import { useConfigurationContext } from "src/hooks/Config";
+import { useToast } from "src/hooks/Toast";
 import { SceneMergeModal } from "./SceneMergeDialog";
 import { objectTitle } from "src/core/files";
 import TextUtils from "src/utils/text";
@@ -27,7 +28,10 @@ import { View } from "../List/views";
 import { FileSize } from "../Shared/FileSize";
 import { LoadedContent } from "../List/PagedList";
 import { useCloseEditDelete, useFilterOperations } from "../List/util";
-import { ListOperations } from "../List/ListOperationButtons";
+import {
+  IListFilterOperation,
+  ListOperations,
+} from "../List/ListOperationButtons";
 import { useFilteredItemList } from "../List/ItemList";
 import {
   Sidebar,
@@ -57,7 +61,10 @@ import { Pagination, PaginationIndex } from "../List/Pagination";
 import { Button } from "react-bootstrap";
 import useFocus from "src/utils/focus";
 import { useZoomKeybinds } from "../List/ZoomSlider";
-import { FilteredListToolbar } from "../List/FilteredListToolbar";
+import {
+  FilteredListToolbar,
+  IItemListOperation,
+} from "../List/FilteredListToolbar";
 import { FilterTags } from "../List/FilterTags";
 import { SidebarFolderFilter } from "../List/Filters/FolderFilter";
 import { useSceneTranslationOperations } from "./SceneTranslation";
@@ -370,6 +377,9 @@ interface IFilteredScenes {
   view?: View;
   alterQuery?: boolean;
   fromGroupId?: string;
+  // if postRefetch is set, the selection is cleared and the list is refetched
+  // once the operation succeeds. Operations should reject on failure.
+  extraOperations?: IItemListOperation<GQL.FindScenesQueryResult>[];
 }
 
 export const FilteredSceneList = PatchComponent(
@@ -378,10 +388,18 @@ export const FilteredSceneList = PatchComponent(
     const intl = useIntl();
     const history = useHistory();
     const location = useLocation();
+    const Toast = useToast();
 
     const searchFocus = useFocus();
 
-    const { filterHook, defaultSort, view, alterQuery, fromGroupId } = props;
+    const {
+      filterHook,
+      defaultSort,
+      view,
+      alterQuery,
+      fromGroupId,
+      extraOperations = [],
+    } = props;
 
     // States
     const {
@@ -565,7 +583,34 @@ export const FilteredSceneList = PatchComponent(
       );
     }
 
+    async function onExtraOperation(
+      o: IItemListOperation<GQL.FindScenesQueryResult>
+    ) {
+      try {
+        await o.onClick(result, effectiveFilter, selectedIds);
+      } catch (e) {
+        Toast.error(e);
+        return;
+      }
+
+      if (o.postRefetch) {
+        onCloseEditDelete(true);
+      }
+    }
+
+    const convertedExtraOperations: IListFilterOperation[] =
+      extraOperations.map((o) => ({
+        text: o.text,
+        icon: o.icon,
+        buttonVariant: o.buttonVariant,
+        isDisplayed: o.isDisplayed
+          ? () => o.isDisplayed!(result, effectiveFilter, selectedIds)
+          : undefined,
+        onClick: () => onExtraOperation(o),
+      }));
+
     const otherOperations = [
+      ...convertedExtraOperations,
       {
         text: intl.formatMessage({ id: "actions.play" }),
         onClick: () => onPlay(),

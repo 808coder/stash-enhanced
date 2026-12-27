@@ -164,6 +164,13 @@
     },
     "actions_name": "Aktionen",
     "age": "Alter",
+    "alias_matches": {
+        "assign": "{performer} zuweisen",
+        "assigned": "{performer} {count, plural, one {# Szene} other {# Szenen}} zugewiesen",
+        "find": "Szenen mit diesem Alias finden",
+        "tab": "Alias-Treffer: {alias}",
+        "title": "Alias-Treffer"
+    },
     "aliases": "Aliase",
     "all": "Alle",
     "also_known_as": "Auch bekannt unter",

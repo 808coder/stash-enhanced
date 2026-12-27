@@ -16,6 +16,7 @@ export enum View {
   TagGroups = "tag_groups",
 
   PerformerScenes = "performer_scenes",
+  PerformerAliasMatches = "performer_alias_matches",
   PerformerGalleries = "performer_galleries",
   PerformerImages = "performer_images",
   PerformerGroups = "performer_groups",

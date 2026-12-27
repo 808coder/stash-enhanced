@@ -1,8 +1,10 @@
 import { PerformersCriterion } from "src/models/list-filter/criteria/performers";
+import { PerformerAliasCriterion } from "src/models/list-filter/criteria/performer-alias";
 import * as GQL from "src/core/generated-graphql";
 import { ListFilterModel } from "src/models/list-filter/filter";
 import { stringToGender } from "src/utils/gender";
 import { filterData } from "src/utils/data";
+import { useCallback } from "react";
 import { stringToCircumcised } from "src/utils/circumcised";
 
 export const usePerformerFilterHook = (
@@ -46,6 +48,24 @@ export const usePerformerFilterHook = (
 
     return filter;
   };
+};
+
+// restricts to scenes that mention the alias but are not linked to the performer
+export const usePerformerAliasFilterHook = (
+  performer: Pick<GQL.PerformerDataFragment, "id" | "name">,
+  alias: string
+) => {
+  const { id, name } = performer;
+
+  return useCallback(
+    (filter: ListFilterModel) => {
+      const criterion = new PerformerAliasCriterion();
+      criterion.value = { alias, performer: { id, label: name } };
+      filter.criteria.push(criterion);
+      return filter;
+    },
+    [id, name, alias]
+  );
 };
 
 interface IPerformerFragment {
