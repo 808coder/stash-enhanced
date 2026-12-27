@@ -297,7 +297,9 @@ func (h *customFieldsFilterHandler) handleCriterion(f *filterBuilder, joinAs str
 				f.setError(err)
 				return
 			}
-			f.addWhere(fmt.Sprintf("(%s.value regexp ?)", joinAs), v)
+			// #62 - the join may be converted to a left join in an OR filter, so value may be null.
+			// regexp only accepts text, so cast other types
+			f.addWhere(fmt.Sprintf("(%s.value IS NOT NULL AND CAST(%[1]s.value AS TEXT) regexp ?)", joinAs), v)
 		}
 		h.innerJoin(f, joinAs, cc.Field)
 	case models.CriterionModifierNotMatchesRegex:
@@ -310,7 +312,7 @@ func (h *customFieldsFilterHandler) handleCriterion(f *filterBuilder, joinAs str
 				f.setError(err)
 				return
 			}
-			f.addWhere(fmt.Sprintf("(%s.value IS NULL OR %[1]s.value NOT regexp ?)", joinAs), v)
+			f.addWhere(fmt.Sprintf("(%s.value IS NULL OR CAST(%[1]s.value AS TEXT) NOT regexp ?)", joinAs), v)
 		}
 		h.leftJoin(f, joinAs, cc.Field)
 	case models.CriterionModifierIsNull:
@@ -354,7 +356,9 @@ func (h *customFieldsFilterHandler) handle(ctx context.Context, f *filterBuilder
 	}
 
 	for i, cc := range h.c {
-		join := fmt.Sprintf("custom_fields_%d", i)
+		// #62 - joins are deduplicated by alias across sub-filters, so the alias must identify the field.
+		// The field name is hex-encoded since it may contain any character.
+		join := fmt.Sprintf("custom_fields_%x_%d", cc.Field, i)
 		h.handleCriterion(f, join, cc)
 	}
 }

@@ -287,6 +287,7 @@ Returns `void`.
 - `NumberSetting`
 - `Pagination`
 - `PaginationIndex`
+- `PerformerAliasMatchesPanel`
 - `PerformerAppearsWithPanel`
 - `PerformerCard`
 - `PerformerCard.Details`

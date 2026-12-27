@@ -166,6 +166,13 @@
   "actions_name": "Actions",
   "age": "Age",
   "age_on_date": "{age} at production",
+  "alias_matches": {
+    "assign": "Assign {performer}",
+    "assigned": "Assigned {performer} to {count, plural, one {# scene} other {# scenes}}",
+    "find": "Find scenes with this alias",
+    "tab": "Alias matches: {alias}",
+    "title": "Alias matches"
+  },
   "aliases": "Aliases",
   "all": "all",
   "also_known_as": "Also known as",

@@ -10,7 +10,7 @@ This task is part of the advanced settings mode.
 
  - Multi-word names are matched when words appear in order and are separated by any of these characters: `.`, `-`, `_`, or whitespace. These separators are treated as word boundaries.
  - Matching is case-insensitive but requires complete words within word boundaries. Partial words or misspelled words will not match.
- - Auto tag does not match performer aliases. Aliases will not be considered during matching.
+ - Auto tag does not match performer aliases. Aliases will not be considered during matching. See [Finding scenes by performer alias](#finding-scenes-by-performer-alias).
 
 ### Examples (performer "Jane Doe")
 
@@ -42,6 +42,12 @@ Studios also support the Organized flag, however it is purely informational. It 
 ### Ignore auto tag flag
 
 Performers or Tags that have Ignore Auto tag flag added to them will be skipped by the Auto tag task.
+
+## Finding scenes by performer alias
+
+Each alias on a performer's page has a magnifier button. It opens a tab with the scenes that mention this alias in their path, title or original title (the `original_title` custom field) and are not linked to the performer yet. The matching rules are the same as above, but scenes with the Organized flag are included.
+
+To link scenes to the performer, select them and choose **Assign** in the operations menu (**…**). Existing performers of the scenes are kept.
 
 ## Running task
 

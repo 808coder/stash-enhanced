@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Button, Tabs, Tab, Col, Row } from "react-bootstrap";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useHistory, Redirect, RouteComponentProps } from "react-router-dom";
+import {
+  useHistory,
+  useLocation,
+  Redirect,
+  RouteComponentProps,
+} from "react-router-dom";
 import { Helmet } from "react-helmet";
 import cx from "classnames";
 import Mousetrap from "mousetrap";
@@ -23,6 +28,8 @@ import {
   PerformerDetailsPanel,
 } from "./PerformerDetailsPanel";
 import { PerformerScenesPanel } from "./PerformerScenesPanel";
+import { PerformerAliasMatchesPanel } from "./PerformerAliasMatchesPanel";
+import { PerformerAliasList } from "./PerformerAliasList";
 import { PerformerGalleriesPanel } from "./PerformerGalleriesPanel";
 import { PerformerGroupsPanel } from "./PerformerGroupsPanel";
 import { PerformerImagesPanel } from "./PerformerImagesPanel";
@@ -68,8 +75,22 @@ const validTabs = [
   "images",
   "groups",
   "appearswith",
+  "aliasmatches",
 ] as const;
 type TabKey = (typeof validTabs)[number];
+
+// only valid while an alias is being searched
+const validTabsWithoutAlias = validTabs.filter((t) => t !== "aliasmatches");
+
+// The searched alias is in the URL hash. The scene list replaces all query
+// parameters, and the server does not serve the UI for paths with a dot.
+function makeAliasHash(alias: string) {
+  return `#alias=${encodeURIComponent(alias)}`;
+}
+
+function getAliasFromHash(hash: string) {
+  return new URLSearchParams(hash.slice(1)).get("alias")?.trim() || undefined;
+}
 
 function isTabKey(tab: string): tab is TabKey {
   return validTabs.includes(tab as TabKey);
@@ -80,6 +101,9 @@ const PerformerTabs: React.FC<{
   performer: GQL.PerformerDataFragment;
   abbreviateCounter: boolean;
 }> = ({ tabKey, performer, abbreviateCounter }) => {
+  const location = useLocation();
+  const alias = getAliasFromHash(location.hash);
+
   const populatedDefaultTab = useMemo(() => {
     let ret: TabKey = "scenes";
     if (performer.scene_count === 0) {
@@ -97,7 +121,7 @@ const PerformerTabs: React.FC<{
 
   const { activeTabKey, setTabKey } = useTabKey({
     tabKey,
-    validTabs,
+    validTabs: alias ? validTabs : validTabsWithoutAlias,
     defaultTabKey: populatedDefaultTab,
     baseURL: `/performers/${performer.id}`,
   });
@@ -201,6 +225,21 @@ const PerformerTabs: React.FC<{
           performer={performer}
         />
       </Tab>
+
+      {alias && (
+        <Tab
+          eventKey="aliasmatches"
+          title={<FormattedMessage id="alias_matches.tab" values={{ alias }} />}
+        >
+          {/* key resets the selection when another alias is searched */}
+          <PerformerAliasMatchesPanel
+            key={alias}
+            active={activeTabKey === "aliasmatches"}
+            performer={performer}
+            alias={alias}
+          />
+        </Tab>
+      )}
     </Tabs>
   );
 };
@@ -285,6 +324,15 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
       } catch (e) {
         Toast.error(e);
       }
+    }
+
+    function onSearchAlias(alias: string) {
+      const pathname = `/performers/${performer.id}/aliasmatches`;
+      const hash = makeAliasHash(alias);
+      const { location } = history;
+      if (location.pathname === pathname && location.hash === hash) return;
+
+      history.push({ pathname, hash });
     }
 
     function renderMergeButton() {
@@ -452,7 +500,14 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
                     <ExternalLinkButtons urls={performer.urls ?? undefined} />
                   </span>
                 </DetailTitle>
-                <AliasList aliases={performer.alias_list} />
+                {isEditing ? (
+                  <AliasList aliases={performer.alias_list} />
+                ) : (
+                  <PerformerAliasList
+                    aliases={performer.alias_list}
+                    onSearch={onSearchAlias}
+                  />
+                )}
                 <div className="quality-group">
                   <RatingSystem
                     value={performer.rating100}

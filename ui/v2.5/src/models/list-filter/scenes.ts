@@ -38,6 +38,7 @@ import { PathCriterionOption } from "./criteria/path";
 import { OrientationCriterionOption } from "./criteria/orientation";
 import { CustomFieldsCriterionOption } from "./criteria/custom-fields";
 import { FolderCriterionOption } from "./criteria/folder";
+import { PerformerAliasCriterionOption } from "./criteria/performer-alias";
 
 const defaultSortBy = "date";
 const sortByOptions = [
@@ -153,6 +154,7 @@ const criterionOptions = [
   createMandatoryTimestampCriterionOption("created_at"),
   createMandatoryTimestampCriterionOption("updated_at"),
   CustomFieldsCriterionOption,
+  PerformerAliasCriterionOption,
 ];
 
 export const SceneListFilterOptions = new ListFilterOptions(
