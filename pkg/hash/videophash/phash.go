@@ -3,10 +3,12 @@ package videophash
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
 	"math"
+	"time"
 
 	"github.com/corona10/goimagehash"
 	"github.com/disintegration/imaging"
@@ -23,8 +25,47 @@ const (
 	rows           = 5
 )
 
-func Generate(encoder *ffmpeg.FFMpeg, videoFile *models.VideoFile) (*uint64, error) {
-	sprite, err := generateSprite(encoder, videoFile)
+const (
+	// fastSeekTimeout bounds a screenshot taken with fast (input) seek. A healthy
+	// fast seek returns in well under a second.
+	fastSeekTimeout = 60 * time.Second
+	// accurateSeekBaseTimeout plus half the seek position bounds a screenshot
+	// taken with accurate (output) seek, which decodes from the start of the
+	// file. This assumes a decode speed of at least 2x.
+	accurateSeekBaseTimeout = 60 * time.Second
+)
+
+// screenshotTimeout returns how long a single screenshot call at position t
+// (in seconds) may take before it is killed.
+func screenshotTimeout(t float64, slowSeek bool) time.Duration {
+	if !slowSeek {
+		return fastSeekTimeout
+	}
+	return accurateSeekBaseTimeout + time.Duration(t/2*float64(time.Second))
+}
+
+type screenshotFunc func(ctx context.Context, t float64, slowSeek bool) (image.Image, error)
+
+// spriteGenerator grabs the screenshots for the phash sprite. screenshot and
+// timeout are fields so tests can replace ffmpeg and shorten the timeouts.
+type spriteGenerator struct {
+	screenshot screenshotFunc
+	timeout    func(t float64, slowSeek bool) time.Duration
+}
+
+// Generate computes the phash of videoFile. Cancelling ctx kills the running
+// ffmpeg process and aborts generation.
+func Generate(ctx context.Context, encoder *ffmpeg.FFMpeg, videoFile *models.VideoFile) (*uint64, error) {
+	g := spriteGenerator{
+		screenshot: func(ctx context.Context, t float64, slowSeek bool) (image.Image, error) {
+			return generateSpriteScreenshot(ctx, encoder, videoFile.Path, t, slowSeek)
+		},
+		timeout: screenshotTimeout,
+	}
+
+	logger.Infof("[generator] generating phash sprite for %s", videoFile.Path)
+
+	sprite, err := g.generateSprite(ctx, videoFile.Path, videoFile.Duration)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +78,7 @@ func Generate(encoder *ffmpeg.FFMpeg, videoFile *models.VideoFile) (*uint64, err
 	return &hashValue, nil
 }
 
-func generateSpriteScreenshot(encoder *ffmpeg.FFMpeg, input string, t float64, slowSeek bool) (image.Image, error) {
+func generateSpriteScreenshot(ctx context.Context, encoder *ffmpeg.FFMpeg, input string, t float64, slowSeek bool) (image.Image, error) {
 	options := transcoder.ScreenshotOptions{
 		Width:      screenshotSize,
 		OutputPath: "-",
@@ -46,7 +87,7 @@ func generateSpriteScreenshot(encoder *ffmpeg.FFMpeg, input string, t float64, s
 	}
 
 	args := transcoder.ScreenshotTime(input, t, options)
-	data, err := encoder.GenerateOutput(context.Background(), args, nil)
+	data, err := encoder.GenerateOutput(ctx, args, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -77,27 +118,59 @@ func combineImages(images []image.Image) image.Image {
 	return montage
 }
 
-func generateSprite(encoder *ffmpeg.FFMpeg, videoFile *models.VideoFile) (image.Image, error) {
-	logger.Infof("[generator] generating phash sprite for %s", videoFile.Path)
+// screenshotAt takes one screenshot with the given seek mode, killing ffmpeg
+// once the timeout for that mode and position has passed.
+func (g spriteGenerator) screenshotAt(ctx context.Context, index int, t float64, slowSeek bool) (image.Image, error) {
+	timeout := g.timeout(t, slowSeek)
+	callCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 
+	start := time.Now()
+	img, err := g.screenshot(callCtx, t, slowSeek)
+
+	mode := "fast"
+	if slowSeek {
+		mode = "accurate"
+	}
+	logger.Debugf("[generator] phash screenshot %d/%d at %.3fs (%s seek) took %s", index+1, columns*rows, t, mode, time.Since(start).Round(time.Millisecond))
+
+	if err != nil && ctx.Err() == nil && errors.Is(callCtx.Err(), context.DeadlineExceeded) {
+		return nil, fmt.Errorf("%s seek screenshot at %.3fs timed out after %s: %w", mode, t, timeout, err)
+	}
+	return img, err
+}
+
+func (g spriteGenerator) generateSprite(ctx context.Context, path string, duration float64) (image.Image, error) {
 	// Generate sprite image offset by 5% on each end to avoid intro/outros
 	chunkCount := columns * rows
-	offset := 0.05 * videoFile.Duration
-	stepSize := (0.9 * videoFile.Duration) / float64(chunkCount)
+	offset := 0.05 * duration
+	stepSize := (0.9 * duration) / float64(chunkCount)
 	var images []image.Image
-	slowSeek := false
 
 	for i := 0; i < chunkCount; i++ {
-		time := offset + (float64(i) * stepSize)
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 
-		img, err := generateSpriteScreenshot(encoder, videoFile.Path, time, slowSeek)
-		if err != nil && !slowSeek {
-			logger.Warnf("[generator] fast phash screenshot seek failed for %s at %.3fs, retrying with accurate seek for remaining phash screenshots: %v", videoFile.Path, time, err)
+		t := offset + (float64(i) * stepSize)
 
-			slowSeek = true
-			img, err = generateSpriteScreenshot(encoder, videoFile.Path, time, slowSeek)
+		img, err := g.screenshotAt(ctx, i, t, false)
+		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
+			}
+
+			// Retry only this screenshot with accurate seek. The next one tries
+			// fast seek again: accurate seek decodes from the start of the
+			// file, so using it for every remaining screenshot can take very
+			// long on large files.
+			logger.Warnf("[generator] fast phash screenshot seek failed for %s at %.3fs, retrying with accurate seek: %v", path, t, err)
+			img, err = g.screenshotAt(ctx, i, t, true)
 		}
 		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
+			}
 			return nil, fmt.Errorf("generating sprite screenshot: %w", err)
 		}
 
@@ -106,7 +179,7 @@ func generateSprite(encoder *ffmpeg.FFMpeg, videoFile *models.VideoFile) (image.
 
 	// Combine all of the thumbnails into a sprite image
 	if len(images) == 0 {
-		return nil, fmt.Errorf("images slice is empty, failed to generate phash sprite for %s", videoFile.Path)
+		return nil, fmt.Errorf("images slice is empty, failed to generate phash sprite for %s", path)
 	}
 
 	return combineImages(images), nil
