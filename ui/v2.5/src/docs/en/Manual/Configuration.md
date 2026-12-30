@@ -47,6 +47,20 @@ The file will only be recognized if written in lower case letters.
 
 Files with a dot in front are handled as hidden in the Linux OS and Mac OS, so you will not see those files after creation on your system without setting your file manager accordingly.
 
+## Sidecar files
+
+Sidecar files are files that belong to a video, such as subtitles, `.nfo` files and posters. When you delete a scene together with its file, or a single file in the **File Info** tab of a scene, you can delete the sidecar files too. The dialog lists them before anything is deleted.
+
+The `Sidecar file extensions` setting under `Delete Options` in the Library section decides which extensions count. Compound extensions such as `info.json` are allowed: `json` matches `film.json`, but not `film.info.json`. Video and gallery extensions are rejected. Leave the list empty to turn the option off.
+
+A sidecar file must be in the same folder as the video. For `film.mp4`, these filenames match:
+
+- The same filename with another extension: `film.srt`, `film.info.json`
+- A language code, optionally followed by `forced`, `sdh` or `cc`: `film.en.srt`, `film.en.forced.srt`
+- A common artwork suffix such as `-poster`, `-fanart` or `-thumb`: `film-poster.jpg`
+
+Matching files are kept if Stash tracks them itself, for example as an image, or if they also belong to a video that is not deleted, for example `film.mkv`.
+
 ## Hashing algorithms
 
 Stash identifies video files by calculating a hash of the file. There are two algorithms available for hashing: `oshash` and `MD5`. `MD5` requires reading the entire file, and can therefore be slow, particularly when reading files over a network. `oshash` (which uses OpenSubtitle's hashing algorithm) only reads 64k from each end of the file.

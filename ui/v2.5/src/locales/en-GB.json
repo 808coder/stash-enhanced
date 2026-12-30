@@ -44,6 +44,8 @@
     "delete_file": "Delete file",
     "delete_file_and_funscript": "Delete file (and funscript)",
     "delete_generated_supporting_files": "Delete generated supporting files",
+    "delete_sidecar_files": "Delete sidecar files",
+    "delete_sidecar_files_and_funscript": "Delete sidecar files (and funscript)",
     "disable": "Disable",
     "disallow": "Disallow",
     "download": "Download",
@@ -467,6 +469,8 @@
       "sprite_generation_head": "Sprite Generation",
       "sprite_interval_desc": "Time between each generated sprite in seconds.",
       "sprite_interval_head": "Sprite interval",
+      "sidecar_ext_desc": "Comma-delimited list of file extensions that will be identified as sidecar files of a video. Compound extensions such as info.json are allowed. Leave empty to turn off deleting sidecar files.",
+      "sidecar_ext_head": "Sidecar file extensions",
       "sprite_maximum_desc": "Maximum number of sprites to be generated for a scene. Set to 0 to disable the limit.",
       "sprite_maximum_head": "Maximum sprites",
       "sprite_minimum_desc": "Minimum number of sprites to be generated for a scene",
@@ -778,8 +782,10 @@
         "heading": "Delete Options",
         "options": {
           "delete_file": "Delete file by default",
-          "delete_generated_supporting_files": "Delete generated supporting files by default"
-        }
+          "delete_generated_supporting_files": "Delete generated supporting files by default",
+          "delete_sidecar_files": "Delete sidecar files by default"
+        },
+        "sidecar_files_description": "Sidecar files are files that belong to a video, such as subtitles, .nfo files and posters. Only applies to scenes and their files."
       },
       "desktop_integration": {
         "desktop_integration": "Desktop Integration",
@@ -1190,6 +1196,10 @@
     "scrape_results_missing": "Missing",
     "scrape_results_scraped": "Scraped",
     "set_default_filter_confirm": "Are you sure you want to set this filter as the default?",
+    "sidecar_file_tracked": "{file} (tracked by Stash)",
+    "sidecar_file_used_by": "{file} (used by {video})",
+    "sidecar_files_kept": "The following sidecar {count, plural, one {file} other {files}} will be kept:",
+    "sidecar_files_none": "No sidecar files found.",
     "set_image_url_title": "Image URL",
     "unsaved_changes": "Unsaved changes. Are you sure you want to leave?"
   },
@@ -1546,6 +1556,8 @@
   "second": "Second",
   "seconds": "Seconds",
   "settings": "Settings",
+  "sidecar_file": "sidecar file",
+  "sidecar_files": "sidecar files",
   "setup": {
     "credentials": {
       "description": "Enter the username and password you want to use to login to Stash system. These can be left blank if you do not want to enter a username/password to access the system. Credentials are required if you are accessing the system from the public internet.",

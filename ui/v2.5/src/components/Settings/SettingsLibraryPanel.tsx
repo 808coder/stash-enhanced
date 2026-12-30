@@ -20,6 +20,15 @@ export const SettingsLibraryPanel: React.FC = () => {
     }
   }
 
+  // the server does the same, but its result isn't read back after saving
+  function parseSidecarExtensions(value: string) {
+    const extensions = value
+      .split(",")
+      .map((s) => s.trim().replace(/^\.+/, "").toLowerCase())
+      .filter((s) => s);
+    return [...new Set(extensions)];
+  }
+
   function listToCommaDelimited(value: string[] | undefined) {
     if (value) {
       return value.join(", ");
@@ -148,6 +157,26 @@ export const SettingsLibraryPanel: React.FC = () => {
           onChange={(v) => {
             saveDefaults({ deleteFile: v });
           }}
+        />
+        <BooleanSetting
+          id="delete-sidecar-files-default"
+          headingID="config.ui.delete_options.options.delete_sidecar_files"
+          subHeadingID="config.ui.delete_options.sidecar_files_description"
+          checked={defaults.deleteSidecarFiles ?? undefined}
+          onChange={(v) => {
+            saveDefaults({ deleteSidecarFiles: v });
+          }}
+        />
+        <StringSetting
+          id="sidecar-file-extensions"
+          headingID="config.general.sidecar_ext_head"
+          subHeadingID="config.general.sidecar_ext_desc"
+          value={listToCommaDelimited(
+            general.sidecarFileExtensions ?? undefined
+          )}
+          onChange={(v) =>
+            saveGeneral({ sidecarFileExtensions: parseSidecarExtensions(v) })
+          }
         />
         <BooleanSetting
           id="delete-generated-default"

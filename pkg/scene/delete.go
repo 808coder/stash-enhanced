@@ -116,6 +116,9 @@ type DestroyOptions struct {
 	// DestroyFileEntry removes the scene's files from the database only.
 	// Ignored when DeleteFile is set.
 	DestroyFileEntry bool
+	// SidecarFinder finds the Sidecar files to delete together with the scene's
+	// files. nil keeps all Sidecar files. Ignored unless DeleteFile is set.
+	SidecarFinder *video.SidecarFinder
 	// Tombstone requests a Tombstone for the scene. nil opts out (merge and
 	// other internal callers). See TombstoneOptions for when one is written.
 	Tombstone *TombstoneOptions
@@ -125,6 +128,38 @@ type DestroyOptions struct {
 // database. If requested, a Tombstone snapshot of the scene is stored first,
 // in the same transaction.
 func (s *Service) Destroy(ctx context.Context, scene *models.Scene, fileDeleter *FileDeleter, opts DestroyOptions) error {
+	return s.DestroyMany(ctx, []*models.Scene{scene}, fileDeleter, opts)
+}
+
+// DestroyMany deletes scenes like Destroy does, in one operation: a Sidecar
+// file that is shared by several videos is deleted if none of them remains.
+func (s *Service) DestroyMany(ctx context.Context, scenes []*models.Scene, fileDeleter *FileDeleter, opts DestroyOptions) error {
+	// must be done before anything else is deleted, because the finder needs
+	// the videos and their database entries
+	if opts.DeleteFile && opts.SidecarFinder != nil {
+		found, err := s.FindSidecarFiles(ctx, scenes, *opts.SidecarFinder)
+		if err != nil {
+			return err
+		}
+
+		for _, path := range found.Delete {
+			logger.Info("Deleting sidecar file: ", path)
+		}
+		if err := fileDeleter.Files(found.Delete); err != nil {
+			return err
+		}
+	}
+
+	for _, scene := range scenes {
+		if err := s.destroy(ctx, scene, fileDeleter, opts); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (s *Service) destroy(ctx context.Context, scene *models.Scene, fileDeleter *FileDeleter, opts DestroyOptions) error {
 	if s.shouldRecordTombstone(opts) {
 		if err := s.recordTombstone(ctx, scene, *opts.Tombstone); err != nil {
 			return fmt.Errorf("recording tombstone for scene %d: %w", scene.ID, err)

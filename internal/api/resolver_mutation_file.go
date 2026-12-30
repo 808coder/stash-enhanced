@@ -148,12 +148,17 @@ func (r *mutationResolver) validateFileExtensionList(exts []string, oldBasename,
 }
 
 func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string) (ret bool, err error) {
+	const withSidecars = false
+	return r.deleteFiles(ctx, ids, withSidecars)
+}
+
+func (r *mutationResolver) deleteFiles(ctx context.Context, ids []string, withSidecars bool) (ret bool, err error) {
 	fileIDs, err := stringslice.StringSliceToIntSlice(ids)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
 	}
 
-	trashPath := manager.GetInstance().Config.GetDeleteTrashPath()
+	trashPath := config.GetInstance().GetDeleteTrashPath()
 
 	fileDeleter := file.NewDeleterWithTrash(trashPath)
 	destroyer := &file.ZipDestroyer{
@@ -163,6 +168,18 @@ func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string) (ret b
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		qb := r.repository.File
+
+		// must be done before anything else is deleted, because the finder needs
+		// the videos and their database entries
+		if withSidecars {
+			found, err := r.findSidecarFilesOfFiles(ctx, fileIDs)
+			if err != nil {
+				return err
+			}
+			if err := fileDeleter.Files(found.Delete); err != nil {
+				return err
+			}
+		}
 
 		for _, fileIDInt := range fileIDs {
 			fileID := models.FileID(fileIDInt)

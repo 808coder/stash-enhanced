@@ -51,6 +51,7 @@ fragment ConfigGeneralData on ConfigGeneralResult {
   videoExtensions
   imageExtensions
   galleryExtensions
+  sidecarFileExtensions
   excludes
   imageExcludes
   customPerformerImageLocation
@@ -218,6 +219,7 @@ fragment ConfigDefaultSettingsData on ConfigDefaultSettingsResult {
   }
 
   deleteFile
+  deleteSidecarFiles
   deleteGenerated
 }
 

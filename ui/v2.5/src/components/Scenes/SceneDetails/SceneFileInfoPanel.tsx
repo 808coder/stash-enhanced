@@ -258,6 +258,7 @@ const _SceneFileInfoPanel: React.FC<ISceneFileInfoPanelProps> = (
           <DeleteFilesDialog
             onClose={() => setDeletingFile(undefined)}
             selected={[deletingFile]}
+            withSidecarFiles
           />
         )}
         {reassigningFile && (

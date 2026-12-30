@@ -1,0 +1,3 @@
+mutation DeleteFilesWithSidecars($ids: [ID!]!) {
+  deleteFilesWithSidecars(ids: $ids)
+}

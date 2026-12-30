@@ -1,0 +1,75 @@
+# Sidecar files: the files that belong to a video, such as subtitles and
+# posters. Kept in its own file (using extend) to limit merge conflicts with
+# upstream.
+
+enum SidecarKeepReason {
+  "Stash tracks the file itself, for example as an image"
+  TRACKED
+  "The file also belongs to a video that is not deleted"
+  USED_BY_VIDEO
+}
+
+type KeptSidecarFile {
+  path: String!
+  reason: SidecarKeepReason!
+  "Path of the remaining video that uses the file. Only set for USED_BY_VIDEO"
+  used_by: String
+}
+
+type SidecarFiles {
+  "Paths of the files that are deleted"
+  delete: [String!]!
+  "Matching files that are not deleted"
+  keep: [KeptSidecarFile!]!
+}
+
+input FindSidecarFilesInput {
+  "Scenes to delete together with their files, as in scenesDestroy"
+  scene_ids: [ID!]
+  "Files to delete, as in deleteFilesWithSidecars. The result includes funscripts"
+  file_ids: [ID!]
+}
+
+extend type Query {
+  """
+  Sidecar files that would be deleted together with the given scenes or files.
+  Pass the whole selection of one operation, since a sidecar file that is shared
+  by several videos is only deleted if none of them remains. Exactly one of
+  scene_ids and file_ids must be set. Nothing is found if sidecarFileExtensions
+  is empty.
+  """
+  findSidecarFiles(input: FindSidecarFilesInput!): SidecarFiles!
+}
+
+extend type Mutation {
+  """
+  Deletes files from the database and the filesystem, as deleteFiles does,
+  together with the sidecar files and funscripts of the video files among them
+  """
+  deleteFilesWithSidecars(ids: [ID!]!): Boolean!
+}
+
+extend input ConfigGeneralInput {
+  """
+  Extensions of sidecar files. Compound extensions such as info.json are
+  allowed. Leading dots are removed and case is ignored. An entry is rejected if
+  its last segment is a video or gallery extension. An empty list turns sidecar
+  files off
+  """
+  sidecarFileExtensions: [String!]
+}
+
+extend type ConfigGeneralResult {
+  "Extensions of sidecar files, in lower case and without a leading dot"
+  sidecarFileExtensions: [String!]!
+}
+
+extend input ConfigDefaultSettingsInput {
+  "If true, delete sidecar files checkbox will be checked by default"
+  deleteSidecarFiles: Boolean
+}
+
+extend type ConfigDefaultSettingsResult {
+  "If true, delete sidecar files checkbox will be checked by default"
+  deleteSidecarFiles: Boolean!
+}

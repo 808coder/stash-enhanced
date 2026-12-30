@@ -2295,6 +2295,32 @@ export const useSavedFilterDestroy = () =>
     },
   });
 
+function evictDeletedFiles(cache: ApolloCache<unknown>, ids: string[]) {
+  // we don't know which type the files are,
+  // so evict all of them
+  for (const id of ids) {
+    cache.evict({
+      id: cache.identify({ __typename: "VideoFile", id }),
+    });
+    cache.evict({
+      id: cache.identify({ __typename: "ImageFile", id }),
+    });
+    cache.evict({
+      id: cache.identify({ __typename: "GalleryFile", id }),
+    });
+  }
+
+  evictQueries(cache, [
+    GQL.FindSceneDocument, // files list on scene detail
+    GQL.FindImageDocument, // files list on image detail
+    GQL.FindGalleryDocument, // files list on gallery detail
+    GQL.FindScenesDocument, // filter by file count
+    GQL.FindImagesDocument, // filter by file count
+    GQL.FindGalleriesDocument, // filter by file count
+    GQL.StatsDocument, // scenes size, images size
+  ]);
+}
+
 export const mutateDeleteFiles = (ids: string[]) =>
   client.mutate<GQL.DeleteFilesMutation>({
     mutation: GQL.DeleteFilesDocument,
@@ -2302,29 +2328,18 @@ export const mutateDeleteFiles = (ids: string[]) =>
     update(cache, result) {
       if (!result.data?.deleteFiles) return;
 
-      // we don't know which type the files are,
-      // so evict all of them
-      for (const id of ids) {
-        cache.evict({
-          id: cache.identify({ __typename: "VideoFile", id }),
-        });
-        cache.evict({
-          id: cache.identify({ __typename: "ImageFile", id }),
-        });
-        cache.evict({
-          id: cache.identify({ __typename: "GalleryFile", id }),
-        });
-      }
+      evictDeletedFiles(cache, ids);
+    },
+  });
 
-      evictQueries(cache, [
-        GQL.FindSceneDocument, // files list on scene detail
-        GQL.FindImageDocument, // files list on image detail
-        GQL.FindGalleryDocument, // files list on gallery detail
-        GQL.FindScenesDocument, // filter by file count
-        GQL.FindImagesDocument, // filter by file count
-        GQL.FindGalleriesDocument, // filter by file count
-        GQL.StatsDocument, // scenes size, images size
-      ]);
+export const mutateDeleteFilesWithSidecars = (ids: string[]) =>
+  client.mutate<GQL.DeleteFilesWithSidecarsMutation>({
+    mutation: GQL.DeleteFilesWithSidecarsDocument,
+    variables: { ids },
+    update(cache, result) {
+      if (!result.data?.deleteFilesWithSidecars) return;
+
+      evictDeletedFiles(cache, ids);
     },
   });
 

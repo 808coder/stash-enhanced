@@ -87,6 +87,15 @@ func (r *mutationResolver) setConfigFloat(key string, value *float64) {
 func (r *mutationResolver) ConfigureGeneral(ctx context.Context, input ConfigGeneralInput) (*ConfigGeneralResult, error) {
 	c := config.GetInstance()
 
+	// validate before changing anything
+	var sidecarFileExtensions []string
+	if input.SidecarFileExtensions != nil {
+		var err error
+		if sidecarFileExtensions, err = normaliseSidecarFileExtensions(input); err != nil {
+			return makeConfigGeneralResult(), err
+		}
+	}
+
 	// #4709 - allow stash paths even if they do not exist, so that users may configure stash
 	// for disconnected drives or network storage.
 	existingPaths := c.GetStashPaths()
@@ -404,6 +413,10 @@ func (r *mutationResolver) ConfigureGeneral(ctx context.Context, input ConfigGen
 		c.SetInterface(config.GalleryExtensions, input.GalleryExtensions)
 	}
 
+	if sidecarFileExtensions != nil {
+		c.SetInterface(config.SidecarFileExtensions, sidecarFileExtensions)
+	}
+
 	r.setConfigBool(config.CreateGalleriesFromFolders, input.CreateGalleriesFromFolders)
 
 	if input.CustomPerformerImageLocation != nil {
@@ -653,6 +666,7 @@ func (r *mutationResolver) ConfigureDefaults(ctx context.Context, input ConfigDe
 	}
 
 	r.setConfigBool(config.DeleteFileDefault, input.DeleteFile)
+	r.setConfigBool(config.DeleteSidecarFilesDefault, input.DeleteSidecarFiles)
 	r.setConfigBool(config.DeleteGeneratedDefault, input.DeleteGenerated)
 
 	if err := c.Write(); err != nil {
