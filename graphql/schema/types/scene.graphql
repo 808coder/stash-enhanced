@@ -207,6 +207,8 @@ input BulkSceneUpdateInput {
 input SceneDestroyInput {
   id: ID!
   delete_file: Boolean
+  "If true, also delete the sidecar files of the deleted files. Defaults to false. Ignored unless delete_file is true"
+  delete_sidecar_files: Boolean
   delete_generated: Boolean
   "If true, delete the file entry from the database if the file is not assigned to any other objects"
   destroy_file_entry: Boolean
@@ -217,6 +219,8 @@ input SceneDestroyInput {
 input ScenesDestroyInput {
   ids: [ID!]!
   delete_file: Boolean
+  "If true, also delete the sidecar files of the deleted files. Defaults to false. Ignored unless delete_file is true"
+  delete_sidecar_files: Boolean
   delete_generated: Boolean
   "If true, delete the file entry from the database if the file is not assigned to any other objects"
   destroy_file_entry: Boolean

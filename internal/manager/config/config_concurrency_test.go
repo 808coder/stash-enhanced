@@ -112,6 +112,8 @@ func TestConcurrentConfigAccess(t *testing.T) {
 				i.SetInterface(DefaultIdentifySettings, i.GetDefaultIdentifySettings())
 				i.SetInterface(DeleteGeneratedDefault, i.GetDeleteGeneratedDefault())
 				i.SetInterface(DeleteFileDefault, i.GetDeleteFileDefault())
+				i.SetInterface(DeleteSidecarFilesDefault, i.GetDeleteSidecarFilesDefault())
+				i.SetInterface(SidecarFileExtensions, i.GetSidecarFileExtensions())
 				i.SetInterface(DisableDropdownCreatePerformer, i.GetDisableDropdownCreate().Performer)
 				i.SetInterface(DisableDropdownCreateStudio, i.GetDisableDropdownCreate().Studio)
 				i.SetInterface(DisableDropdownCreateTag, i.GetDisableDropdownCreate().Tag)

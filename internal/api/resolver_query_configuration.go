@@ -129,6 +129,7 @@ func makeConfigGeneralResult() *ConfigGeneralResult {
 		VideoExtensions:               config.GetVideoExtensions(),
 		ImageExtensions:               config.GetImageExtensions(),
 		GalleryExtensions:             config.GetGalleryExtensions(),
+		SidecarFileExtensions:         config.GetSidecarFileExtensions(),
 		CreateGalleriesFromFolders:    config.GetCreateGalleriesFromFolders(),
 		Excludes:                      config.GetExcludes(),
 		ImageExcludes:                 config.GetImageExcludes(),
@@ -239,12 +240,13 @@ func makeConfigDefaultsResult() *ConfigDefaultSettingsResult {
 	deleteGeneratedDefault := config.GetDeleteGeneratedDefault()
 
 	return &ConfigDefaultSettingsResult{
-		Identify:        config.GetDefaultIdentifySettings(),
-		Scan:            config.GetDefaultScanSettings(),
-		AutoTag:         config.GetDefaultAutoTagSettings(),
-		Generate:        config.GetDefaultGenerateSettings(),
-		DeleteFile:      &deleteFileDefault,
-		DeleteGenerated: &deleteGeneratedDefault,
+		Identify:           config.GetDefaultIdentifySettings(),
+		Scan:               config.GetDefaultScanSettings(),
+		AutoTag:            config.GetDefaultAutoTagSettings(),
+		Generate:           config.GetDefaultGenerateSettings(),
+		DeleteFile:         &deleteFileDefault,
+		DeleteSidecarFiles: config.GetDeleteSidecarFilesDefault(),
+		DeleteGenerated:    &deleteGeneratedDefault,
 	}
 }
 

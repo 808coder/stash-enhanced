@@ -422,7 +422,12 @@ type Mutation {
   Creates folder hierarchy if needed.
   """
   moveFiles(input: MoveFilesInput!): Boolean!
-  deleteFiles(ids: [ID!]!): Boolean!
+  """
+  Deletes files from the database and the filesystem. If delete_sidecar_files is
+  true, the sidecar files and funscripts of video files are deleted too. It
+  defaults to false.
+  """
+  deleteFiles(ids: [ID!]!, delete_sidecar_files: Boolean): Boolean!
   "Deletes file entries from the database without deleting the files from the filesystem"
   destroyFiles(ids: [ID!]!): Boolean!
 

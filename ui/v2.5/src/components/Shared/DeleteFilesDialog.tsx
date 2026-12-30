@@ -1,10 +1,13 @@
 import React, { useState } from "react";
+import { Form } from "react-bootstrap";
 import { mutateDeleteFiles } from "src/core/StashService";
 import { ModalComponent } from "./Modal";
 import { useToast } from "src/hooks/Toast";
 import { ConfigurationContext } from "src/hooks/Config";
 import { FormattedMessage, useIntl } from "react-intl";
 import { faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+import { ExpandableFileList } from "./ExpandableFileList";
+import { SidecarFilesPreview, useSidecarFiles } from "./SidecarFiles";
 
 interface IFile {
   id: string;
@@ -13,6 +16,8 @@ interface IFile {
 
 interface IDeleteSceneDialogProps {
   selected: IFile[];
+  // offers to delete the sidecar files and funscripts of the selected videos
+  withSidecarFiles?: boolean;
   onClose: (confirmed: boolean) => void;
 }
 
@@ -36,6 +41,11 @@ export const DeleteFilesDialog: React.FC<IDeleteSceneDialogProps> = (
     { count: props.selected.length, singularEntity, pluralEntity }
   );
 
+  const sidecarFiles = useSidecarFiles(
+    { file_ids: props.selected.map((f) => f.id) },
+    props.withSidecarFiles ?? false
+  );
+
   const Toast = useToast();
 
   // Network state
@@ -47,7 +57,10 @@ export const DeleteFilesDialog: React.FC<IDeleteSceneDialogProps> = (
   async function onDelete() {
     setIsDeleting(true);
     try {
-      await mutateDeleteFiles(props.selected.map((f) => f.id));
+      await mutateDeleteFiles(
+        props.selected.map((f) => f.id),
+        sidecarFiles.active
+      );
       Toast.success(toastMessage);
       props.onClose(true);
     } catch (e) {
@@ -77,21 +90,11 @@ export const DeleteFilesDialog: React.FC<IDeleteSceneDialogProps> = (
             id={deleteAlertId}
           />
         </p>
-        <ul>
-          {deletedFiles.slice(0, 5).map((s) => (
+        <ExpandableFileList>
+          {deletedFiles.map((s) => (
             <li key={s}>{s}</li>
           ))}
-          {deletedFiles.length > 5 && (
-            <FormattedMessage
-              values={{
-                count: deletedFiles.length - 5,
-                singularEntity: intl.formatMessage({ id: "file" }),
-                pluralEntity: intl.formatMessage({ id: "files" }),
-              }}
-              id="dialogs.delete_object_overflow"
-            />
-          )}
-        </ul>
+        </ExpandableFileList>
       </div>
     );
   }
@@ -112,9 +115,25 @@ export const DeleteFilesDialog: React.FC<IDeleteSceneDialogProps> = (
         variant: "secondary",
       }}
       isRunning={isDeleting}
+      disabled={sidecarFiles.pending}
+      // keeps the buttons visible however long the file lists are
+      modalProps={{ scrollable: true }}
     >
       <p>{message}</p>
       {renderDeleteFileAlert()}
+      <SidecarFilesPreview sidecarFiles={sidecarFiles} />
+      {sidecarFiles.available && (
+        <Form>
+          <Form.Check
+            id="delete-sidecar-files"
+            checked={sidecarFiles.checked}
+            label={intl.formatMessage({
+              id: "actions.delete_sidecar_files_and_funscript",
+            })}
+            onChange={() => sidecarFiles.setChecked(!sidecarFiles.checked)}
+          />
+        </Form>
+      )}
     </ModalComponent>
   );
 };

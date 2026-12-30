@@ -235,19 +235,21 @@ type SceneUpdateInput struct {
 }
 
 type SceneDestroyInput struct {
-	ID               string  `json:"id"`
-	DeleteFile       *bool   `json:"delete_file"`
-	DeleteGenerated  *bool   `json:"delete_generated"`
-	DestroyFileEntry *bool   `json:"destroy_file_entry"`
-	Reason           *string `json:"reason"`
+	ID                 string  `json:"id"`
+	DeleteFile         *bool   `json:"delete_file"`
+	DeleteSidecarFiles *bool   `json:"delete_sidecar_files"`
+	DeleteGenerated    *bool   `json:"delete_generated"`
+	DestroyFileEntry   *bool   `json:"destroy_file_entry"`
+	Reason             *string `json:"reason"`
 }
 
 type ScenesDestroyInput struct {
-	Ids              []string `json:"ids"`
-	DeleteFile       *bool    `json:"delete_file"`
-	DeleteGenerated  *bool    `json:"delete_generated"`
-	DestroyFileEntry *bool    `json:"destroy_file_entry"`
-	Reason           *string  `json:"reason"`
+	Ids                []string `json:"ids"`
+	DeleteFile         *bool    `json:"delete_file"`
+	DeleteSidecarFiles *bool    `json:"delete_sidecar_files"`
+	DeleteGenerated    *bool    `json:"delete_generated"`
+	DestroyFileEntry   *bool    `json:"destroy_file_entry"`
+	Reason             *string  `json:"reason"`
 }
 
 func NewSceneQueryResult(getter SceneGetter) *SceneQueryResult {

@@ -31,6 +31,8 @@
         "delete_file": "Lösche Datei",
         "delete_file_and_funscript": "Datei löschen (inkl. funscript)",
         "delete_generated_supporting_files": "Lösche generierte Hilfsdaten",
+        "delete_sidecar_files": "Begleitdateien löschen",
+        "delete_sidecar_files_and_funscript": "Begleitdateien löschen (inkl. funscript)",
         "disallow": "Nicht erlauben",
         "download": "Herunterladen",
         "download_anonymised": "Anonymisiert herunterladen",
@@ -449,6 +451,8 @@
                 "description": "Pfad in den gelöschte Dateien verschoben, anstatt dauerhaft gelöscht werden. Freilassen, um Dateien permanent zu löschen.",
                 "heading": "Papierkorbverzeichnis"
             },
+            "sidecar_ext_desc": "Durch Kommas getrennte Liste von Dateierweiterungen, die als Begleitdateien eines Videos identifiziert werden. Zusammengesetzte Erweiterungen wie info.json sind erlaubt. Leer lassen, um das Löschen von Begleitdateien abzuschalten.",
+            "sidecar_ext_head": "Dateiformate für Begleitdateien",
             "sprite_generation_head": "Sprite-Generierung",
             "sprite_interval_desc": "Zeit zwischen jedem generierten Sprite in Sekunden.",
             "sprite_interval_head": "Sprite-Intervall",
@@ -679,8 +683,10 @@
                 "heading": "Optionen löschen",
                 "options": {
                     "delete_file": "Lösche standardmäßig die Dateien",
-                    "delete_generated_supporting_files": "Lösche standardmäßig die generierten Hilfsdateien"
-                }
+                    "delete_generated_supporting_files": "Lösche standardmäßig die generierten Hilfsdateien",
+                    "delete_sidecar_files": "Lösche standardmäßig die Begleitdateien"
+                },
+                "sidecar_files_description": "Begleitdateien sind Dateien, die zu einem Video gehören, z. B. Untertitel, .nfo-Dateien und Poster. Gilt nur für Szenen und ihre Dateien."
             },
             "desktop_integration": {
                 "desktop_integration": "Schreibtisch Integration",
@@ -1077,6 +1083,10 @@
         "clear_o_history_confirm": "Möchten Sie wirklich den O-Verlauf löschen?",
         "overwrite_filter_warning": "Der gespeicherte Filter \"{entityName}\" wird überschrieben.",
         "set_default_filter_confirm": "Sind Sie sicher, dass Sie diesen Filter als Standard festlegen möchten?",
+        "sidecar_file_tracked": "{file} (von Stash verwaltet)",
+        "sidecar_file_used_by": "{file} (verwendet von {video})",
+        "sidecar_files_kept": "Folgende {count, plural, one {Begleitdatei bleibt} other {Begleitdateien bleiben}} erhalten:",
+        "sidecar_files_none": "Keine Begleitdateien gefunden.",
         "clear_o_history_confirm_sfw": "Bist du dir sicher das du den Verlauf löschen willst?",
         "tags_found": "{count} Tags gefunden",
         "stashid_exists_warning": "Die existierende Stash ID für diese Stash-Box wird ersetzt.",
@@ -1341,6 +1351,8 @@
     "second": "Sekunde",
     "seconds": "Sekunden",
     "settings": "Einstellungen",
+    "sidecar_file": "Begleitdatei",
+    "sidecar_files": "Begleitdateien",
     "setup": {
         "confirm": {
             "almost_ready": "Wir sind fast bereit die Konfiguration abzuschließen. Bitte bestätige die folgenden Einstellungen. Du kannst auf Zurück klicken, um etwas Falsches zu ändern. Wenn alles gut aussieht, klicke auf Bestätigen, um dein System zu erstellen.",

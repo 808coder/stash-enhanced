@@ -2295,10 +2295,13 @@ export const useSavedFilterDestroy = () =>
     },
   });
 
-export const mutateDeleteFiles = (ids: string[]) =>
+export const mutateDeleteFiles = (
+  ids: string[],
+  deleteSidecarFiles?: boolean
+) =>
   client.mutate<GQL.DeleteFilesMutation>({
     mutation: GQL.DeleteFilesDocument,
-    variables: { ids },
+    variables: { ids, delete_sidecar_files: deleteSidecarFiles },
     update(cache, result) {
       if (!result.data?.deleteFiles) return;
 

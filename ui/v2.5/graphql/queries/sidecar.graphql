@@ -1,0 +1,10 @@
+query FindSidecarFiles($input: FindSidecarFilesInput!) {
+  findSidecarFiles(input: $input) {
+    delete
+    keep {
+      path
+      reason
+      used_by
+    }
+  }
+}

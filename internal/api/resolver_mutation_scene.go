@@ -10,6 +10,7 @@ import (
 
 	"github.com/stashapp/stash/internal/manager"
 	"github.com/stashapp/stash/pkg/file"
+	"github.com/stashapp/stash/pkg/file/video"
 	"github.com/stashapp/stash/pkg/logger"
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/plugin"
@@ -471,16 +472,22 @@ func (r *mutationResolver) BulkSceneUpdate(ctx context.Context, input BulkSceneU
 
 // sceneDestroyOptions builds the options of a manual scene destroy. The scene
 // service decides whether the Tombstone is actually written.
-func sceneDestroyOptions(deleteGenerated, deleteFile, destroyFileEntry *bool, reason *string) scene.DestroyOptions {
+func (r *mutationResolver) sceneDestroyOptions(deleteGenerated, deleteFile, deleteSidecarFiles, destroyFileEntry *bool, reason *string) scene.DestroyOptions {
 	var trimmedReason string
 	if reason != nil {
 		trimmedReason = strings.TrimSpace(*reason)
+	}
+
+	var sidecarFinder *video.SidecarFinder
+	if utils.IsTrue(deleteSidecarFiles) {
+		sidecarFinder = r.newSidecarFinder()
 	}
 
 	return scene.DestroyOptions{
 		DeleteGenerated:  utils.IsTrue(deleteGenerated),
 		DeleteFile:       utils.IsTrue(deleteFile),
 		DestroyFileEntry: utils.IsTrue(destroyFileEntry),
+		SidecarFinder:    sidecarFinder,
 		Tombstone: &scene.TombstoneOptions{
 			Origin: models.TombstoneOriginManual,
 			Reason: trimmedReason,
@@ -504,7 +511,7 @@ func (r *mutationResolver) SceneDestroy(ctx context.Context, input models.SceneD
 		Paths:          manager.GetInstance().Paths,
 	}
 
-	destroyOpts := sceneDestroyOptions(input.DeleteGenerated, input.DeleteFile, input.DestroyFileEntry, input.Reason)
+	destroyOpts := r.sceneDestroyOptions(input.DeleteGenerated, input.DeleteFile, input.DeleteSidecarFiles, input.DestroyFileEntry, input.Reason)
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		qb := r.repository.Scene
@@ -557,7 +564,7 @@ func (r *mutationResolver) ScenesDestroy(ctx context.Context, input models.Scene
 		Paths:          manager.GetInstance().Paths,
 	}
 
-	destroyOpts := sceneDestroyOptions(input.DeleteGenerated, input.DeleteFile, input.DestroyFileEntry, input.Reason)
+	destroyOpts := r.sceneDestroyOptions(input.DeleteGenerated, input.DeleteFile, input.DeleteSidecarFiles, input.DestroyFileEntry, input.Reason)
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		qb := r.repository.Scene
@@ -575,13 +582,9 @@ func (r *mutationResolver) ScenesDestroy(ctx context.Context, input models.Scene
 
 			// kill any running encoders
 			manager.KillRunningStreams(scene, fileNamingAlgo)
-
-			if err := r.sceneService.Destroy(ctx, scene, fileDeleter, destroyOpts); err != nil {
-				return err
-			}
 		}
 
-		return nil
+		return r.sceneService.DestroyMany(ctx, scenes, fileDeleter, destroyOpts)
 	}); err != nil {
 		fileDeleter.Rollback()
 		return false, err

@@ -10,6 +10,10 @@ _Avoid_: location, file path (when the name alone is meant)
 The last segment of a file's Path, including its extension (e.g. `clip.mp4`). Called `basename` in the GraphQL schema.
 _Avoid_: basename (in user-facing text), name, title
 
+**Sidecar file**
+A file that belongs to a video and is in the same folder: a subtitle, `.nfo` file, poster or similar whose Filename is derived from the video's (e.g. `clip.en.srt` or `clip-poster.jpg` for `clip.mp4`) and whose extension is in the **Sidecar file extensions** setting. Folder-wide files such as `movie.nfo` are not Sidecar files. Funscripts have their own rules: they are deleted with the video file, or together with the Sidecar files in the File Info tab.
+_Avoid_: companion file, supporting file (used for generated files), extra file
+
 ## Translation
 
 **Translation provider**

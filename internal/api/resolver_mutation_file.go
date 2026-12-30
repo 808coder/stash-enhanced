@@ -14,6 +14,7 @@ import (
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/session"
 	"github.com/stashapp/stash/pkg/sliceutil/stringslice"
+	"github.com/stashapp/stash/pkg/utils"
 )
 
 func (r *mutationResolver) MoveFiles(ctx context.Context, input MoveFilesInput) (bool, error) {
@@ -147,13 +148,13 @@ func (r *mutationResolver) validateFileExtensionList(exts []string, oldBasename,
 	return nil
 }
 
-func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string) (ret bool, err error) {
+func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string, deleteSidecarFiles *bool) (ret bool, err error) {
 	fileIDs, err := stringslice.StringSliceToIntSlice(ids)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
 	}
 
-	trashPath := manager.GetInstance().Config.GetDeleteTrashPath()
+	trashPath := config.GetInstance().GetDeleteTrashPath()
 
 	fileDeleter := file.NewDeleterWithTrash(trashPath)
 	destroyer := &file.ZipDestroyer{
@@ -163,6 +164,18 @@ func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string) (ret b
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		qb := r.repository.File
+
+		// must be done before anything else is deleted, because the finder needs
+		// the videos and their database entries
+		if utils.IsTrue(deleteSidecarFiles) {
+			found, err := r.findSidecarFilesOfFiles(ctx, fileIDs)
+			if err != nil {
+				return err
+			}
+			if err := fileDeleter.Files(found.Delete); err != nil {
+				return err
+			}
+		}
 
 		for _, fileIDInt := range fileIDs {
 			fileID := models.FileID(fileIDInt)

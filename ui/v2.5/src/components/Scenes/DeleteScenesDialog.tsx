@@ -9,6 +9,11 @@ import { FormattedMessage, useIntl } from "react-intl";
 import { faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import { ReasonSelect } from "src/components/Tombstones/ReasonSelect";
 import { objectPath } from "src/core/files";
+import { ExpandableFileList } from "src/components/Shared/ExpandableFileList";
+import {
+  SidecarFilesPreview,
+  useSidecarFiles,
+} from "src/components/Shared/SidecarFiles";
 
 interface IDeleteSceneDialogProps {
   selected: GQL.SlimSceneDataFragment[];
@@ -44,6 +49,11 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
     config?.defaults.deleteGenerated ?? true
   );
 
+  const sidecarFiles = useSidecarFiles(
+    { scene_ids: props.selected.map((scene) => scene.id) },
+    deleteFile
+  );
+
   const [reason, setReason] = useState("");
 
   const Toast = useToast();
@@ -56,6 +66,7 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
     return {
       ids: props.selected.map((scene) => scene.id),
       delete_file: deleteFile,
+      delete_sidecar_files: sidecarFiles.active,
       delete_generated: deleteGenerated,
       reason: deleteFile && config?.tombstones.record ? reason : undefined,
     };
@@ -115,21 +126,11 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
             id={deleteAlertId}
           />
         </p>
-        <ul>
-          {deletedFiles.slice(0, 5).map((s) => (
+        <ExpandableFileList>
+          {deletedFiles.map((s) => (
             <li key={s}>{s}</li>
           ))}
-          {deletedFiles.length > 5 && (
-            <FormattedMessage
-              values={{
-                count: deletedFiles.length - 5,
-                singularEntity: intl.formatMessage({ id: "file" }),
-                pluralEntity: intl.formatMessage({ id: "files" }),
-              }}
-              id="dialogs.delete_object_overflow"
-            />
-          )}
-        </ul>
+        </ExpandableFileList>
       </div>
     );
   }
@@ -150,9 +151,13 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
         variant: "secondary",
       }}
       isRunning={isDeleting}
+      disabled={sidecarFiles.pending}
+      // keeps the buttons visible however long the file lists are
+      modalProps={{ scrollable: true }}
     >
       <p>{message}</p>
       {maybeRenderDeleteFileAlert()}
+      <SidecarFilesPreview sidecarFiles={sidecarFiles} />
       <Form>
         <Form.Check
           id="delete-file"
@@ -162,6 +167,14 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
           })}
           onChange={() => setDeleteFile(!deleteFile)}
         />
+        {sidecarFiles.available && (
+          <Form.Check
+            id="delete-sidecar-files"
+            checked={sidecarFiles.checked}
+            label={intl.formatMessage({ id: "actions.delete_sidecar_files" })}
+            onChange={() => sidecarFiles.setChecked(!sidecarFiles.checked)}
+          />
+        )}
         <Form.Check
           id="delete-generated"
           checked={deleteGenerated}
