@@ -14,7 +14,6 @@ import (
 	"github.com/stashapp/stash/pkg/models"
 	"github.com/stashapp/stash/pkg/session"
 	"github.com/stashapp/stash/pkg/sliceutil/stringslice"
-	"github.com/stashapp/stash/pkg/utils"
 )
 
 func (r *mutationResolver) MoveFiles(ctx context.Context, input MoveFilesInput) (bool, error) {
@@ -148,7 +147,12 @@ func (r *mutationResolver) validateFileExtensionList(exts []string, oldBasename,
 	return nil
 }
 
-func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string, deleteSidecarFiles *bool) (ret bool, err error) {
+func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string) (ret bool, err error) {
+	const withSidecars = false
+	return r.deleteFiles(ctx, ids, withSidecars)
+}
+
+func (r *mutationResolver) deleteFiles(ctx context.Context, ids []string, withSidecars bool) (ret bool, err error) {
 	fileIDs, err := stringslice.StringSliceToIntSlice(ids)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
@@ -167,7 +171,7 @@ func (r *mutationResolver) DeleteFiles(ctx context.Context, ids []string, delete
 
 		// must be done before anything else is deleted, because the finder needs
 		// the videos and their database entries
-		if utils.IsTrue(deleteSidecarFiles) {
+		if withSidecars {
 			found, err := r.findSidecarFilesOfFiles(ctx, fileIDs)
 			if err != nil {
 				return err

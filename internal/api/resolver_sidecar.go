@@ -41,6 +41,11 @@ func (r *queryResolver) FindSidecarFiles(ctx context.Context, input FindSidecarF
 	return ret, nil
 }
 
+func (r *mutationResolver) DeleteFilesWithSidecars(ctx context.Context, ids []string) (bool, error) {
+	const withSidecars = true
+	return r.deleteFiles(ctx, ids, withSidecars)
+}
+
 // newSidecarFinder returns a finder that uses the configured extensions.
 func (r *Resolver) newSidecarFinder() *video.SidecarFinder {
 	c := config.GetInstance()

@@ -1,5 +1,5 @@
-mutation DeleteFiles($ids: [ID!]!, $delete_sidecar_files: Boolean) {
-  deleteFiles(ids: $ids, delete_sidecar_files: $delete_sidecar_files)
+mutation DeleteFiles($ids: [ID!]!) {
+  deleteFiles(ids: $ids)
 }
 
 mutation RevealFileInFileManager($id: ID!) {

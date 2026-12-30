@@ -26,7 +26,7 @@ type SidecarFiles {
 input FindSidecarFilesInput {
   "Scenes to delete together with their files, as in scenesDestroy"
   scene_ids: [ID!]
-  "Files to delete, as in deleteFiles. The result includes funscripts"
+  "Files to delete, as in deleteFilesWithSidecars. The result includes funscripts"
   file_ids: [ID!]
 }
 
@@ -39,6 +39,14 @@ extend type Query {
   is empty.
   """
   findSidecarFiles(input: FindSidecarFilesInput!): SidecarFiles!
+}
+
+extend type Mutation {
+  """
+  Deletes files from the database and the filesystem, as deleteFiles does,
+  together with the sidecar files and funscripts of the video files among them
+  """
+  deleteFilesWithSidecars(ids: [ID!]!): Boolean!
 }
 
 extend input ConfigGeneralInput {

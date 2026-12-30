@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { Form } from "react-bootstrap";
-import { mutateDeleteFiles } from "src/core/StashService";
+import {
+  mutateDeleteFiles,
+  mutateDeleteFilesWithSidecars,
+} from "src/core/StashService";
 import { ModalComponent } from "./Modal";
 import { useToast } from "src/hooks/Toast";
 import { ConfigurationContext } from "src/hooks/Config";
@@ -57,10 +60,10 @@ export const DeleteFilesDialog: React.FC<IDeleteSceneDialogProps> = (
   async function onDelete() {
     setIsDeleting(true);
     try {
-      await mutateDeleteFiles(
-        props.selected.map((f) => f.id),
-        sidecarFiles.active
-      );
+      const deleteFiles = sidecarFiles.active
+        ? mutateDeleteFilesWithSidecars
+        : mutateDeleteFiles;
+      await deleteFiles(props.selected.map((f) => f.id));
       Toast.success(toastMessage);
       props.onClose(true);
     } catch (e) {

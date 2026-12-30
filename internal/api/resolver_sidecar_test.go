@@ -58,30 +58,37 @@ func onDisk(t *testing.T, dir string) []string {
 	return ret
 }
 
-func boolPtr(v bool) *bool { return &v }
+func TestDeleteFiles_keepsSidecarFiles(t *testing.T) {
+	config.InitializeEmpty()
+	dir := createFiles(t, "film.funscript", "film.mp4", "film.srt")
+	r := newFilesResolver(dir, "film.mp4")
 
-func TestDeleteFiles_sidecarFiles(t *testing.T) {
+	ok, err := r.Mutation().DeleteFiles(testCtx, []string{"1"})
+
+	require.NoError(t, err)
+	assert.True(t, ok)
+	assert.Equal(t, []string{"film.funscript", "film.srt"}, onDisk(t, dir))
+}
+
+func TestDeleteFilesWithSidecars(t *testing.T) {
 	files := []string{"film.funscript", "film.mp4", "film.srt"}
 
 	tests := []struct {
 		name  string
 		files []string
 		// videos are the names of the deleted files
-		videos        []string
-		deleteSidecar *bool
-		want          []string
+		videos []string
+		want   []string
 	}{
-		{"argument not set", files, []string{"film.mp4"}, nil, []string{"film.funscript", "film.srt"}},
-		{"option off", files, []string{"film.mp4"}, boolPtr(false), []string{"film.funscript", "film.srt"}},
-		{"option on", files, []string{"film.mp4"}, boolPtr(true), []string{}},
+		{"single video", files, []string{"film.mp4"}, []string{}},
 		{
 			"shared with another video",
-			append([]string{"film.mkv"}, files...), []string{"film.mp4"}, boolPtr(true),
+			append([]string{"film.mkv"}, files...), []string{"film.mp4"},
 			[]string{"film.funscript", "film.mkv", "film.srt"},
 		},
 		{
 			"all sharing videos deleted",
-			append([]string{"film.mkv"}, files...), []string{"film.mp4", "film.mkv"}, boolPtr(true),
+			append([]string{"film.mkv"}, files...), []string{"film.mp4", "film.mkv"},
 			[]string{},
 		},
 	}
@@ -96,7 +103,7 @@ func TestDeleteFiles_sidecarFiles(t *testing.T) {
 			for i := range tt.videos {
 				ids = append(ids, strconv.Itoa(i+1))
 			}
-			ok, err := r.Mutation().DeleteFiles(testCtx, ids, tt.deleteSidecar)
+			ok, err := r.Mutation().DeleteFilesWithSidecars(testCtx, ids)
 
 			require.NoError(t, err)
 			assert.True(t, ok)
@@ -105,20 +112,20 @@ func TestDeleteFiles_sidecarFiles(t *testing.T) {
 	}
 }
 
-func TestDeleteFiles_sidecarFilesOfImage(t *testing.T) {
+func TestDeleteFilesWithSidecars_image(t *testing.T) {
 	config.InitializeEmpty()
 	dir := createFiles(t, "photo.gif", "photo.txt")
 	r := newFilesResolver(dir)
 	f := &models.ImageFile{BaseFile: &models.BaseFile{ID: 1, Path: filepath.Join(dir, "photo.gif")}}
 	r.repository.File.(*mocks.FileReaderWriter).On("Find", mock.Anything, models.FileID(1)).Return([]models.File{f}, nil)
 
-	_, err := r.Mutation().DeleteFiles(testCtx, []string{"1"}, boolPtr(true))
+	_, err := r.Mutation().DeleteFilesWithSidecars(testCtx, []string{"1"})
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"photo.txt"}, onDisk(t, dir))
 }
 
-func TestDeleteFiles_sidecarFilesRestoredOnFailure(t *testing.T) {
+func TestDeleteFilesWithSidecars_restoredOnFailure(t *testing.T) {
 	config.InitializeEmpty()
 	files := []string{"film.mp4", "film.srt", "primary.mp4"}
 	dir := createFiles(t, files...)
@@ -126,7 +133,7 @@ func TestDeleteFiles_sidecarFilesRestoredOnFailure(t *testing.T) {
 	primary := &models.VideoFile{BaseFile: &models.BaseFile{ID: primaryFileID, Path: filepath.Join(dir, "primary.mp4")}}
 	r.repository.File.(*mocks.FileReaderWriter).On("Find", mock.Anything, primaryFileID).Return([]models.File{primary}, nil)
 
-	_, err := r.Mutation().DeleteFiles(testCtx, []string{"1", primaryFileID.String()}, boolPtr(true))
+	_, err := r.Mutation().DeleteFilesWithSidecars(testCtx, []string{"1", primaryFileID.String()})
 
 	require.Error(t, err)
 	assert.Equal(t, files, onDisk(t, dir))
